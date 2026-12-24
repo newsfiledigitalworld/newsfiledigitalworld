@@ -1,0 +1,17 @@
+{
+  "name": "NEWS FILE — India News, E-Paper, Schemes & Exams",
+  "short_name": "NEWS FILE",
+  "description": "Live India news, daily multi-page E-Paper, AI tools blog, Government Schemes (Sarkari Yojana) & Govt Exams in English, Hindi, and Gujarati.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#E10600",
+  "lang": "en-IN",
+  "icons": [
+    {
+      "src": "/assets/aistudio/WhatsApp_Image_2026-11-23_at_2.56.38_PM_8cf88866.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    }
+  ]
+}

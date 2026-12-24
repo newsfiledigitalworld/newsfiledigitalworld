@@ -1,0 +1,292 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ========================================================================
+    // PRIMITIVE HELPERS
+    // ========================================================================
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        (request.auth.token.email is string &&
+          request.auth.token.email.lower() in ['newsfiledigitalworld@gmail.com', 'rivautomation@gmail.com']) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDateKey(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidLang(val) {
+      return val is string && val.size() == 2 && val in ['en', 'hi', 'gu'];
+    }
+
+    function isValidStatus(val) {
+      return val is string && val in ['published', 'draft'];
+    }
+
+    function isValidSafeImageUrl(val) {
+      return val is string && val.size() <= 500 && (
+        val.size() == 0 ||
+        val.matches('^https://.*') ||
+        val.matches('^/src/assets/.*') ||
+        val.matches('^/assets/.*') ||
+        val.matches('^/og-newsfile\\.jpg$')
+      );
+    }
+
+    function isValidStringList(arr, maxItems) {
+      return arr is list && arr.size() <= maxItems && (
+        arr.size() == 0 ||
+        (arr[0] is string && arr[arr.size() - 1] is string)
+      );
+    }
+
+    // ========================================================================
+    // VALIDATION BLUEPRINTS (No existing()/diff() inside helpers)
+    // ========================================================================
+    function isValidEpaperEdition(data) {
+      return data.keys().hasAll([
+          'dateKey', 'language', 'editionTitle', 'leadHeadline', 'leadSummary',
+          'leadImage', 'volumeLabel', 'topHeadlines', 'briefs',
+          'schemeSpotlight', 'examSpotlight', 'status',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'dateKey', 'language', 'editionTitle', 'leadHeadline', 'leadSummary',
+          'leadImage', 'volumeLabel', 'topHeadlines', 'briefs',
+          'schemeSpotlight', 'examSpotlight', 'status',
+          'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidDateKey(data.dateKey) &&
+        isValidLang(data.language) &&
+        data.editionTitle is string && data.editionTitle.size() >= 3 && data.editionTitle.size() <= 140 &&
+        data.leadHeadline is string && data.leadHeadline.size() >= 5 && data.leadHeadline.size() <= 240 &&
+        data.leadSummary is string && data.leadSummary.size() >= 10 && data.leadSummary.size() <= 1200 &&
+        isValidSafeImageUrl(data.leadImage) &&
+        data.volumeLabel is string && data.volumeLabel.size() >= 1 && data.volumeLabel.size() <= 60 &&
+        isValidStringList(data.topHeadlines, 10) &&
+        isValidStringList(data.briefs, 10) &&
+        data.schemeSpotlight is string && data.schemeSpotlight.size() <= 360 &&
+        data.examSpotlight is string && data.examSpotlight.size() <= 360 &&
+        isValidStatus(data.status) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAiToolBlog(data) {
+      return data.keys().hasAll([
+          'dateKey', 'language', 'title', 'toolName', 'category',
+          'pricing', 'bestFor', 'officialUrl', 'summary',
+          'paragraphs', 'keyFeatures', 'proTip', 'readTime',
+          'status', 'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'dateKey', 'language', 'title', 'toolName', 'category',
+          'pricing', 'bestFor', 'officialUrl', 'summary',
+          'paragraphs', 'keyFeatures', 'proTip', 'readTime',
+          'status', 'authorUid', 'authorName', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidDateKey(data.dateKey) &&
+        isValidLang(data.language) &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 200 &&
+        data.toolName is string && data.toolName.size() >= 2 && data.toolName.size() <= 80 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 50 &&
+        data.pricing is string && data.pricing.size() >= 2 && data.pricing.size() <= 50 &&
+        data.bestFor is string && data.bestFor.size() >= 2 && data.bestFor.size() <= 140 &&
+        data.officialUrl is string && data.officialUrl.size() <= 300 &&
+        (data.officialUrl.size() == 0 || data.officialUrl.matches('^https://.*')) &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+        isValidStringList(data.paragraphs, 12) &&
+        isValidStringList(data.keyFeatures, 8) &&
+        data.proTip is string && data.proTip.size() <= 400 &&
+        data.readTime is string && data.readTime.size() >= 2 && data.readTime.size() <= 30 &&
+        isValidStatus(data.status) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNewsCategory(val) {
+      return val is string && val in ['National', 'State', 'World', 'Business', 'Sports', 'Technology', 'Health'];
+    }
+
+    function isValidAdminNews(data) {
+      return data.keys().hasAll([
+          'articleId', 'dateKey', 'language', 'title', 'category',
+          'summary', 'content', 'image', 'source', 'officialUrl',
+          'isBreaking', 'readTime', 'status', 'authorUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'articleId', 'dateKey', 'language', 'title', 'category',
+          'summary', 'content', 'image', 'source', 'officialUrl',
+          'isBreaking', 'readTime', 'status', 'authorUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.articleId) &&
+        isValidDateKey(data.dateKey) &&
+        isValidLang(data.language) &&
+        data.title is string && data.title.size() >= 5 && data.title.size() <= 220 &&
+        isValidNewsCategory(data.category) &&
+        data.summary is string && data.summary.size() >= 10 && data.summary.size() <= 600 &&
+        isValidStringList(data.content, 20) &&
+        isValidSafeImageUrl(data.image) &&
+        data.source is string && data.source.size() >= 2 && data.source.size() <= 80 &&
+        data.officialUrl is string && data.officialUrl.size() <= 400 &&
+        (data.officialUrl.size() == 0 || data.officialUrl.matches('^https://.*')) &&
+        data.isBreaking is bool &&
+        data.readTime is string && data.readTime.size() <= 30 &&
+        isValidStatus(data.status) &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ========================================================================
+    // ADMINS (Server-managed allowlist, zero client writes)
+    // ========================================================================
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list, create, update, delete: if false;
+    }
+
+    // ========================================================================
+    // DAILY E-PAPER EDITIONS (Date-wise public newspaper archive)
+    // ========================================================================
+    match /epaperEditions/{editionId} {
+      allow get: if isValidId(editionId) && (
+        existing().status == 'published' || isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(editionId) &&
+        isValidEpaperEdition(incoming()) &&
+        editionId == incoming().dateKey + '_' + incoming().language &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isValidEpaperEdition(incoming()) &&
+        isSignedIn() &&
+        isValidId(editionId) &&
+        editionId == incoming().dateKey + '_' + incoming().language &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().language == existing().language &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'editionTitle', 'leadHeadline', 'leadSummary', 'leadImage',
+          'volumeLabel', 'topHeadlines', 'briefs', 'schemeSpotlight',
+          'examSpotlight', 'status', 'authorName', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isAdmin() && isValidId(editionId);
+    }
+
+    // ========================================================================
+    // DAILY AI TOOLS BLOG (Date-wise public editorial blog)
+    // ========================================================================
+    match /aiBlogs/{blogId} {
+      allow get: if isValidId(blogId) && (
+        existing().status == 'published' || isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(blogId) &&
+        isValidAiToolBlog(incoming()) &&
+        blogId == incoming().dateKey + '_' + incoming().language &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isValidAiToolBlog(incoming()) &&
+        isSignedIn() &&
+        isValidId(blogId) &&
+        blogId == incoming().dateKey + '_' + incoming().language &&
+        incoming().dateKey == existing().dateKey &&
+        incoming().language == existing().language &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'toolName', 'category', 'pricing', 'bestFor',
+          'officialUrl', 'summary', 'paragraphs', 'keyFeatures',
+          'proTip', 'readTime', 'status', 'authorName', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isAdmin() && isValidId(blogId);
+    }
+
+    // ========================================================================
+    // ADMIN-PUBLISHED NEWS (Public read for published, Admin-only write)
+    // ========================================================================
+    match /adminNews/{newsId} {
+      allow get: if isValidId(newsId) && (
+        existing().status == 'published' || isAdmin()
+      );
+      allow list: if existing().status == 'published' || isAdmin();
+
+      allow create: if isSignedIn() &&
+        isValidId(newsId) &&
+        isValidAdminNews(incoming()) &&
+        newsId == incoming().articleId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+
+      allow update: if isValidAdminNews(incoming()) &&
+        isSignedIn() &&
+        isValidId(newsId) &&
+        newsId == incoming().articleId &&
+        incoming().articleId == existing().articleId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dateKey', 'language', 'title', 'category', 'summary',
+          'content', 'image', 'source', 'officialUrl', 'isBreaking',
+          'readTime', 'status', 'updatedAt'
+        ]) &&
+        isAdmin();
+
+      allow delete: if isAdmin() && isValidId(newsId);
+    }
+  }
+}

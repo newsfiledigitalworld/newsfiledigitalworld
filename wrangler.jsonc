@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "news-file",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/healthz",
+      "/robots.txt",
+      "/llms.txt",
+      "/llms-full.txt",
+      "/sitemap.xml",
+      "/news-sitemap.xml",
+      "/"
+    ]
+  },
+  "triggers": {
+    "crons": ["*/30 * * * *"]
+  }
+}

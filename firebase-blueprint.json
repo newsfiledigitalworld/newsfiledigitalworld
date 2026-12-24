@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "EpaperEdition": {
+      "title": "EpaperEdition",
+      "description": "A daily date-wise NEWS FILE E-Paper broadsheet snapshot stored by date and language.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Edition date in YYYY-MM-DD format."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "gu"],
+          "minLength": 2,
+          "maxLength": 2,
+          "description": "Edition language code."
+        },
+        "editionTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Masthead edition title."
+        },
+        "leadHeadline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 240,
+          "description": "Primary front-page lead headline."
+        },
+        "leadSummary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1200,
+          "description": "Summary of the front-page lead story."
+        },
+        "leadImage": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "URL or asset path for the lead story image."
+        },
+        "volumeLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Broadsheet volume and issue label."
+        },
+        "topHeadlines": {
+          "type": "array",
+          "description": "Bounded list of up to 10 concise headline objects serialized as strings (Title — Summary).",
+          "maxLength": 10
+        },
+        "briefs": {
+          "type": "array",
+          "description": "Bounded list of up to 10 short news brief strings.",
+          "maxLength": 10
+        },
+        "schemeSpotlight": {
+          "type": "string",
+          "maxLength": 360,
+          "description": "Featured government scheme highlight for the edition."
+        },
+        "examSpotlight": {
+          "type": "string",
+          "maxLength": 360,
+          "description": "Featured government exam highlight for the edition."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication status controlling public read access."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified editor who saved the edition."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public editorial desk display label (no PII)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when edition was first saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when edition was last updated."
+        }
+      },
+      "required": [
+        "dateKey",
+        "language",
+        "editionTitle",
+        "leadHeadline",
+        "leadSummary",
+        "leadImage",
+        "volumeLabel",
+        "topHeadlines",
+        "briefs",
+        "schemeSpotlight",
+        "examSpotlight",
+        "status",
+        "authorUid",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AiToolBlog": {
+      "title": "AiToolBlog",
+      "description": "A daily AI Tools editorial blog post saved by date and language.",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Publication date in YYYY-MM-DD format."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "gu"],
+          "minLength": 2,
+          "maxLength": 2,
+          "description": "Blog post language code."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 200,
+          "description": "Daily blog post headline."
+        },
+        "toolName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Featured AI tool name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "AI tool category (e.g., Research, Productivity, Design, Coding)."
+        },
+        "pricing": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 50,
+          "description": "Pricing tier summary (e.g., Free + Pro)."
+        },
+        "bestFor": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140,
+          "description": "Who benefits most from this tool."
+        },
+        "officialUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Official HTTPS link to the AI tool website."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600,
+          "description": "Short editorial summary of today's AI tool guide."
+        },
+        "paragraphs": {
+          "type": "array",
+          "description": "Bounded list of up to 12 full blog paragraphs.",
+          "maxLength": 12
+        },
+        "keyFeatures": {
+          "type": "array",
+          "description": "Bounded list of up to 8 key features or use cases.",
+          "maxLength": 8
+        },
+        "proTip": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Practical daily workflow tip."
+        },
+        "readTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 30,
+          "description": "Estimated read time label."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"],
+          "description": "Publication status controlling public read access."
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID of the verified editor who published the post."
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Public editorial desk display label (no PII)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when blog post was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when blog post was last updated."
+        }
+      },
+      "required": [
+        "dateKey",
+        "language",
+        "title",
+        "toolName",
+        "category",
+        "pricing",
+        "bestFor",
+        "officialUrl",
+        "summary",
+        "paragraphs",
+        "keyFeatures",
+        "proTip",
+        "readTime",
+        "status",
+        "authorUid",
+        "authorName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Fixed admin role."
+        }
+      },
+      "required": ["role"]
+    },
+    "AdminNewsArticle": {
+      "title": "AdminNewsArticle",
+      "description": "News article published directly by verified admin through the Newsroom panel.",
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 4,
+          "maxLength": 100
+        },
+        "dateKey": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "gu"],
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "title": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 220
+        },
+        "category": {
+          "type": "string",
+          "enum": ["National", "State", "World", "Business", "Sports", "Technology", "Health"]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 600
+        },
+        "content": {
+          "type": "array",
+          "maxLength": 20
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "source": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "officialUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isBreaking": {
+          "type": "boolean"
+        },
+        "readTime": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["published", "draft"]
+        },
+        "authorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "articleId",
+        "dateKey",
+        "language",
+        "title",
+        "category",
+        "summary",
+        "content",
+        "image",
+        "source",
+        "officialUrl",
+        "isBreaking",
+        "readTime",
+        "status",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/epaperEditions/{editionId}": {
+      "schema": { "$ref": "#/entities/EpaperEdition" },
+      "description": "Daily NEWS FILE E-Paper editions stored date-wise as {YYYY-MM-DD}_{lang}."
+    },
+    "/aiBlogs/{blogId}": {
+      "schema": { "$ref": "#/entities/AiToolBlog" },
+      "description": "Daily AI Tools blog posts stored date-wise as {YYYY-MM-DD}_{lang}."
+    },
+    "/adminNews/{newsId}": {
+      "schema": { "$ref": "#/entities/AdminNewsArticle" },
+      "description": "Admin-published live news articles displayed first across the portal and E-Paper."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Server-managed admin allowlist preventing client self-elevation."
+    }
+  }
+}
